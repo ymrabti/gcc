@@ -7,42 +7,70 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+main {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.repoList {
+  list-style: none;
+  padding: 0;
+}
+
+.itemRepo {
+  display: flex;
+  gap: 24px;
+  padding: 15px;
+  margin: 20px 0;
+  border: 2px solid rgb(255, 187, 0);
+  border-radius: 15px;
+}
+
+.imageUser {
+  width: 120px;
+  height: 120px;
+  border-radius: 20px;
+}
+
 .reponame {
   color: rgb(121, 7, 26);
   font-size: 1.3em;
+  word-break: break-word;
 }
-.repodesc , .repouser{
-  color: rgb(78, 78, 78);
-  font-size: 1em;
-}
-.repouser {
-  padding: 4px;
-}
-.boxed {
-  border: 2px black solid;
-  border-radius: 5px;
-  padding: 5px;margin-right: 5px;
-}
-.reponame,
+
 .repodesc,
 .repouser {
-  padding: 5px 8px 8px 40px;
+  color: rgb(78, 78, 78);
+  margin: 8px 0;
+  line-height: 2.2;
 }
-.itemRepo {
-  max-width: 800px;
-  padding: 15px;
-  border-radius: 15px;
-  border: 2px rgb(255, 187, 0) solid;
-  margin: 20px;
-  display: inline-flex;
+
+.boxed {
+  border: 2px solid black;
+  border-radius: 5px;
+  padding: 5px;
+  margin-right: 5px;
+  white-space: nowrap;
 }
-.imageUser {
-  border-radius: 20px;
-  width: 100%;
+
+.status {
+  text-align: center;
+  font-size: 1.2em;
+  padding: 24px 0;
 }
-.left {
-  width: 150px;
+
+.error {
+  color: #b00020;
 }
-.right {
-  width: 85%;
+
+@media (max-width: 500px) {
+  .itemRepo {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .imageUser {
+    width: 64px;
+    height: 64px;
+  }
 }
