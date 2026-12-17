@@ -24,7 +24,7 @@ beforeEach(() => {
 });
 
 test('renders a repo with its stats, owner and created-at age', async () => {
-    global.fetch = jest.fn(() => reply(200, { items: [repo], total_count: 1 }));
+    global.fetch = vi.fn(() => reply(200, { items: [repo], total_count: 1 }));
     render(<App />);
 
     expect(await screen.findByText('cool-repo')).toBeInTheDocument();
@@ -37,7 +37,7 @@ test('renders a repo with its stats, owner and created-at age', async () => {
 });
 
 test('rate limit shows an error instead of crashing, and retry loads the same page', async () => {
-    global.fetch = jest.fn()
+    global.fetch = vi.fn()
         .mockReturnValueOnce(reply(200, { items: [repo], total_count: 500 }))
         .mockReturnValueOnce(reply(403, { message: 'API rate limit exceeded' }))
         .mockReturnValueOnce(reply(200, { items: [{ ...repo, id: 2, name: 'second-repo' }], total_count: 500 }));
