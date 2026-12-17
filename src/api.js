@@ -12,8 +12,8 @@ export async function fetchRepos(page, since = thirtyDaysAgo()) {
     const body = await res.json().catch(() => ({}));
     if (!res.ok) {
         throw new Error(res.status === 403 || res.status === 429
-            ? 'GitHub rate limit reached. Wait a minute, then retry.'
-            : body.message || `GitHub returned ${res.status}`);
+            ? "GitHub's rate limit kicked in. Give it a minute, then try again."
+            : `GitHub couldn't send the next page (${body.message || res.status}). Try again in a moment.`);
     }
     return {
         items: body.items,

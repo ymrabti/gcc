@@ -28,11 +28,12 @@ test('renders a repo with its stats, owner and created-at age', async () => {
     render(<App />);
 
     expect(await screen.findByText('cool-repo')).toBeInTheDocument();
-    expect(screen.getByText('Stars: 42')).toBeInTheDocument();
-    expect(screen.getByText('Issues: 3')).toBeInTheDocument();
-    expect(screen.getByText(/Submitted 5 days ago by/)).toBeInTheDocument();
+    expect(screen.getByText('42 stars')).toBeInTheDocument();
+    expect(screen.getByText('3 issues')).toBeInTheDocument();
+    expect(screen.getByText(/Created 5 days ago by/)).toBeInTheDocument();
     expect(screen.getByAltText("alice's avatar").closest('a')).toHaveAttribute('href', 'https://github.com/alice');
-    expect(await screen.findByText(/every repository/)).toBeInTheDocument(); // total_count reached: no more pages
+    expect(screen.getByText('repos').nextSibling).toHaveTextContent('1'); // live header count
+    expect(await screen.findByText(/That's everything for this month/)).toBeInTheDocument(); // total_count reached: no more pages
 });
 
 test('rate limit shows an error instead of crashing, and retry loads the same page', async () => {
@@ -44,10 +45,10 @@ test('rate limit shows an error instead of crashing, and retry loads the same pa
     await screen.findByText('cool-repo');
 
     act(() => { triggerScroll(); });
-    expect(await screen.findByText(/rate limit reached/)).toBeInTheDocument();
+    expect(await screen.findByText(/rate limit kicked in/)).toBeInTheDocument();
     expect(screen.getByText('cool-repo')).toBeInTheDocument(); // list survived
 
-    fireEvent.click(screen.getByText('Retry'));
+    fireEvent.click(screen.getByText('Try again'));
     expect(await screen.findByText('second-repo')).toBeInTheDocument();
     expect(global.fetch.mock.calls[1][0]).toContain('page=2');
     expect(global.fetch.mock.calls[2][0]).toContain('page=2'); // failed page retried, not skipped
