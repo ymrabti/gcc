@@ -300,3 +300,25 @@ a:hover { color: var(--color-text-link); }
     transition-duration: 1ms !important;
   }
 }
+
+/* Link to this app's own repo, right end of the bar */
+.live { margin-left: auto; }
+.star-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--color-line-subtle);
+  border-radius: var(--radius-control);
+  font: 600 13px/1 var(--type-face-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: border-color var(--motion-state-duration), color var(--motion-state-duration);
+}
+.star-link:hover { border-color: var(--color-text-link); }
+.star-link svg { width: 16px; height: 16px; fill: currentColor; }
+.star-count { padding-left: 8px; border-left: 1px solid var(--color-line-subtle); }
+@media (max-width: 560px) {
+  .star-label { display: none; }
+}

@@ -20,3 +20,10 @@ export async function fetchRepos(page, since = thirtyDaysAgo()) {
         hasMore: page * PER_PAGE < Math.min(body.total_count, MAX_RESULTS),
     };
 }
+
+export const APP_REPO = 'ymrabti/gcc';
+// Resolves to the star count, or null on any failure (the link still shows without it).
+export const fetchAppStars = () =>
+    fetch(`https://api.github.com/repos/${APP_REPO}`)
+        .then(r => (r.ok ? r.json() : {}))
+        .then(b => b.stargazers_count ?? null, () => null);

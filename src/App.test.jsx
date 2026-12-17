@@ -12,6 +12,9 @@ const repo = {
     owner: { login: 'alice', avatar_url: 'a.png', html_url: 'https://github.com/alice' },
 };
 const reply = (status, body) => Promise.resolve({ ok: status < 300, status, json: () => Promise.resolve(body) });
+// Route by URL: `search` answers the repo search, everything else is the app-repo star count.
+const mockFetch = (search, stars = 42) =>
+    vi.fn(url => (url.includes('/search/') ? search(url) : reply(200, { stargazers_count: stars })));
 
 let triggerScroll;
 beforeEach(() => {
@@ -24,7 +27,7 @@ beforeEach(() => {
 });
 
 test('renders a repo with its stats, owner and created-at age', async () => {
-    global.fetch = vi.fn(() => reply(200, { items: [repo], total_count: 1 }));
+    global.fetch = mockFetch(() => reply(200, { items: [repo], total_count: 1 }));
     render(<App />);
 
     expect(await screen.findByText('cool-repo')).toBeInTheDocument();
@@ -34,13 +37,15 @@ test('renders a repo with its stats, owner and created-at age', async () => {
     expect(screen.getByAltText("alice's avatar").closest('a')).toHaveAttribute('href', 'https://github.com/alice');
     expect(screen.getByText('repos').nextSibling).toHaveTextContent('1'); // live header count
     expect(await screen.findByText(/That's everything for this month/)).toBeInTheDocument(); // total_count reached: no more pages
+    expect(screen.getByRole('link', { name: 'Star ymrabti/gcc on GitHub' })).toBeInTheDocument(); // 42 stars: count hidden
 });
 
 test('rate limit shows an error instead of crashing, and retry loads the same page', async () => {
-    global.fetch = vi.fn()
+    const search = vi.fn()
         .mockReturnValueOnce(reply(200, { items: [repo], total_count: 500 }))
         .mockReturnValueOnce(reply(403, { message: 'API rate limit exceeded' }))
         .mockReturnValueOnce(reply(200, { items: [{ ...repo, id: 2, name: 'second-repo' }], total_count: 500 }));
+    global.fetch = mockFetch(search);
     render(<App />);
     await screen.findByText('cool-repo');
 
@@ -50,6 +55,14 @@ test('rate limit shows an error instead of crashing, and retry loads the same pa
 
     fireEvent.click(screen.getByText('Try again'));
     expect(await screen.findByText('second-repo')).toBeInTheDocument();
-    expect(global.fetch.mock.calls[1][0]).toContain('page=2');
-    expect(global.fetch.mock.calls[2][0]).toContain('page=2'); // failed page retried, not skipped
+    expect(search.mock.calls[1][0]).toContain('page=2');
+    expect(search.mock.calls[2][0]).toContain('page=2'); // failed page retried, not skipped
+});
+
+test('app repo star count shows once it reaches 100', async () => {
+    global.fetch = mockFetch(() => reply(200, { items: [repo], total_count: 1 }), 1500);
+    render(<App />);
+    const link = await screen.findByRole('link', { name: 'Star ymrabti/gcc on GitHub, 1,500 stars' });
+    expect(link).toHaveAttribute('href', 'https://github.com/ymrabti/gcc');
+    expect(link).toHaveTextContent('1.5K');
 });
